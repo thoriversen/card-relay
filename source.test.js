@@ -80,3 +80,31 @@ test('a late response cannot replace a newer config or reach a removed card',asy
  stop();
  assert.equal(updates,1);
 });
+test('both generations of masters and links interoperate',()=>{
+ for(const a of ['lc','card-relay'])for(const b of ['lc','card-relay']){
+  const data=structuredClone(config),cards=data.views[0].sections[0].cards;
+  cards[0].type='custom:'+a+'-master';
+  cards.push({type:'custom:'+b+'-link',dashboard:'demo',id:'lamp'});
+  const found=[];
+  const entries=S.catalog(data,'demo',link=>found.push(link));
+  assert.deepEqual(found,[cards[1]]);
+  assert.equal(S.resolve(entries.get(found[0].id),found[0]).title,'Master');
+  for(const card of cards)assert.throws(()=>S.resolve({card:{type:'grid',cards:[card]}},{}),/Nested/);
+  cards.push({...cards[0],type:'custom:'+b+'-master'});
+  assert.equal(S.catalog(data,'demo').get('lamp'),null);
+ }
+});
+test('only canonical names are selectable and legacy elements inherit their editors',()=>{
+ const registry=new Map(),window={};
+ const customElements={get:k=>registry.get(k),define(k,v){
+  assert.ok(!registry.has(k)&&![...registry.values()].includes(v));registry.set(k,v);
+ }};
+ const fs=require('node:fs');
+ require('node:vm').runInNewContext(fs.readFileSync('cards.js','utf8'),{window,customElements,LCSource:S,HTMLElement:class {}});
+ assert.equal(window.customCards.map(c=>c.type).join(','),'card-relay-master,card-relay-link');
+ for(const k of ['master','link']){
+  const current=registry.get('card-relay-'+k),legacy=registry.get('lc-'+k);
+  assert.ok(legacy.prototype instanceof current);
+  assert.equal(legacy.getConfigElement,current.getConfigElement);
+ }
+});

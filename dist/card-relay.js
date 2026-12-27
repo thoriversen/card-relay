@@ -1,17 +1,19 @@
 'use strict';
 const LCSource = (() => {
+  const isMaster=t=>t==='custom:card-relay-master'||t==='custom:lc-master';
+  const isLink=t=>t==='custom:card-relay-link'||t==='custom:lc-link';
   const valid = s => typeof s === 'string' && /^[a-z0-9_-]+$/i.test(s);
   function catalog(config, path, visit) {
     if (!valid(path) || !Array.isArray(config?.views)) throw Error('Invalid dashboard');
     const entries = new Map();
     function scan(obj, view, index) {
       if (!obj || typeof obj !== 'object') return;
-      if (obj.type === 'custom:lc-master' || (visit && obj.type === 'custom:lc-link')) {
+      if (isMaster(obj.type) || (visit && isLink(obj.type))) {
         if (!obj.id) return;
         const segment = view.path || String(index);
         const item = {id:obj.id, name:obj.name || obj.id, card:obj.card,
           view:view.title || segment, url:'/'+path+'/'+encodeURIComponent(segment)};
-        if(obj.type==='custom:lc-link')return visit(obj,item);
+        if(isLink(obj.type))return visit(obj,item);
         entries.set(obj.id,entries.has(obj.id)?null:item);
         return;
       }
@@ -24,7 +26,7 @@ const LCSource = (() => {
     if (item === null) throw Error('Duplicate master ID');
     if (!item?.card?.type) throw Error('Master unavailable. Check the source dashboard and permissions.');
     const card=structuredClone(item.card);
-    if (JSON.stringify(card).match(/"type":"custom:lc-(master|link)"/)) throw Error('Nested Card Relay are disabled');
+    if (JSON.stringify(card).match(/"type":"custom:(?:card-relay|lc)-(master|link)"/)) throw Error('Nested Card Relay cards are disabled');
     if (card.visibility?.length) throw Error('Conditional visibility requires a separate linked card rule.');
     delete card.grid_options;
     if (config.local_title) card.title=config.local_title;
@@ -74,12 +76,12 @@ const LCSource = (() => {
     if(channel.result) callback(...channel.result);
     return ()=>{channel.clients.delete(callback);if(!channel.clients.size)channel.close()};
   }
-  return {catalog,resolve,detach,watch};
+  return {isMaster,isLink,catalog,resolve,detach,watch};
 })();
 if(typeof module!=='undefined') module.exports=LCSource;
 'use strict';
-if (!customElements.get('lc-master')) {
-const master='custom:lc-master',link='custom:lc-link';
+if (!customElements.get('card-relay-master')) {
+const {isMaster,isLink}=LCSource;
 const el=(parent,tag,text)=>{
   const e=document.createElement(tag);if(text!=null)e.textContent=text;parent.append(e);return e;
 };
@@ -102,15 +104,15 @@ class Base extends HTMLElement {
   }
 }
 class Card extends Base {
-  static getConfigElement(){return document.createElement('lc-editor')}
+  static getConfigElement(){return document.createElement('card-relay-editor')}
   getGridOptions(){return {columns:12,rows:'auto',min_columns:1,min_rows:1}}
   getCardSize(){return this.child?.getCardSize?.()||3}
   start(){
     this.last=null;
     const fixed=Number(this.c.grid_options?.rows)>0;
     this.style.display='block';this.style.height=fixed?'100%':'auto';
-    if(this.c.type===master&&!this.c.card?.type)return this.error('Choose a card for this master in the editor.');
-    if(this.c.type===master)return this.show({card:this.c.card});
+    if(isMaster(this.c.type)&&!this.c.card?.type)return this.error('Choose a card for this master in the editor.');
+    if(isMaster(this.c.type))return this.show({card:this.c.card});
     if(!this.c.dashboard||!this.c.id)return this.error('Select a master card');
     try{this.stop=LCSource.watch(this.h,this.c.dashboard,(items,error)=>{
       if(error)this.error(error);else this.show(items.get(this.c.id));
@@ -183,7 +185,7 @@ class Editor extends Base {
   }
   start(){
     el(this.root,'style',':host{display:block}input,select,button{box-sizing:border-box;font:inherit;width:100%;margin:4px 0 0;padding:10px;border:1px solid var(--divider-color);border-radius:8px;color:inherit;background:var(--card-background-color)}a,button{color:var(--primary-color)}p{overflow-wrap:anywhere}button{cursor:pointer}label,section{display:block;margin:0 0 16px}section{line-height:1.45}section a{display:block;margin-top:4px}p{margin:4px 0;line-height:1.4}label:has(+p){margin-bottom:0}section:last-child{padding-top:12px;border-top:1px solid var(--divider-color)}button:disabled{opacity:.55}');
-    if(this.c.type===master){
+    if(isMaster(this.c.type)){
       this.field('name','Master name');
       if(this.c.card&&this.c.id){
         const box=el(this.root,'section');el(box,'strong','Linked copies');this.usage(box);
@@ -207,7 +209,7 @@ class Editor extends Base {
       nested.addEventListener('config-changed',ev=>{
         ev.stopPropagation();const card=ev.detail?.config;
         if(!card||ev.detail.error)return;
-        if([master,link].includes(card.type)){el(this.root,'p','Choose a regular card.');return}
+        if(isMaster(card.type)||isLink(card.type)){el(this.root,'p','Choose a regular card.');return}
         this.change({card},!this.c.card);
       });
       this.root.append(nested);
@@ -267,13 +269,17 @@ class Editor extends Base {
     this.root.append(action);
   }
 }
-customElements.define('lc-editor',Editor);
-customElements.define('lc-master',class extends Card {
+customElements.define('card-relay-editor',Editor);
+customElements.define('card-relay-master',class extends Card {
   static getStubConfig(){return {id:crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name:'New master'}}
 });
-customElements.define('lc-link',class extends Card {
+customElements.define('card-relay-link',class extends Card {
   static getStubConfig(){return {dashboard:'',id:''}}
 });
+for(const kind of ['master','link']){
+  const Tag=customElements.get('card-relay-'+kind);
+  if(!customElements.get('lc-'+kind))customElements.define('lc-'+kind,class extends Tag {});
+}
 window.customCards=window.customCards||[];
-window.customCards.push({type:'lc-master',name:'Card Relay: Master',description:'Edit one card for multiple dashboards.'},{type:'lc-link',name:'Card Relay: Link',description:'Display a master with a local layout.'});
+window.customCards.push({type:'card-relay-master',name:'Card Relay: Master',description:'Edit one card for multiple dashboards.'},{type:'card-relay-link',name:'Card Relay: Link',description:'Display a master with a local layout.'});
 }

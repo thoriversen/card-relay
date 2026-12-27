@@ -28,7 +28,7 @@ To stop following the master, select **Detach from master** and save the resulti
 On a dashboard with URL path house-main, add a master.
 
 ~~~yaml
-type: custom:lc-master
+type: custom:card-relay-master
 id: welcome
 name: Welcome
 card:
@@ -40,7 +40,7 @@ card:
 Place this link on a dashboard of your choice.
 
 ~~~yaml
-type: custom:lc-link
+type: custom:card-relay-link
 dashboard: house-main
 id: welcome
 local_title: Hallway
@@ -48,6 +48,10 @@ grid_options:
   columns: 6
   rows: 3
 ~~~
+
+## Upgrading from beta 1
+
+Existing `custom:lc-master` and `custom:lc-link` cards still work as hidden aliases. Only the new types appear in the picker. Update the module and reload all dashboard clients before using new types. Keep IDs and dashboard paths unchanged if you rename types manually.
 
 ## Beta limitations
 

@@ -1,17 +1,19 @@
 'use strict';
 const LCSource = (() => {
+  const isMaster=t=>t==='custom:card-relay-master'||t==='custom:lc-master';
+  const isLink=t=>t==='custom:card-relay-link'||t==='custom:lc-link';
   const valid = s => typeof s === 'string' && /^[a-z0-9_-]+$/i.test(s);
   function catalog(config, path, visit) {
     if (!valid(path) || !Array.isArray(config?.views)) throw Error('Invalid dashboard');
     const entries = new Map();
     function scan(obj, view, index) {
       if (!obj || typeof obj !== 'object') return;
-      if (obj.type === 'custom:lc-master' || (visit && obj.type === 'custom:lc-link')) {
+      if (isMaster(obj.type) || (visit && isLink(obj.type))) {
         if (!obj.id) return;
         const segment = view.path || String(index);
         const item = {id:obj.id, name:obj.name || obj.id, card:obj.card,
           view:view.title || segment, url:'/'+path+'/'+encodeURIComponent(segment)};
-        if(obj.type==='custom:lc-link')return visit(obj,item);
+        if(isLink(obj.type))return visit(obj,item);
         entries.set(obj.id,entries.has(obj.id)?null:item);
         return;
       }
@@ -24,7 +26,7 @@ const LCSource = (() => {
     if (item === null) throw Error('Duplicate master ID');
     if (!item?.card?.type) throw Error('Master unavailable. Check the source dashboard and permissions.');
     const card=structuredClone(item.card);
-    if (JSON.stringify(card).match(/"type":"custom:lc-(master|link)"/)) throw Error('Nested Card Relay are disabled');
+    if (JSON.stringify(card).match(/"type":"custom:(?:card-relay|lc)-(master|link)"/)) throw Error('Nested Card Relay cards are disabled');
     if (card.visibility?.length) throw Error('Conditional visibility requires a separate linked card rule.');
     delete card.grid_options;
     if (config.local_title) card.title=config.local_title;
@@ -74,6 +76,6 @@ const LCSource = (() => {
     if(channel.result) callback(...channel.result);
     return ()=>{channel.clients.delete(callback);if(!channel.clients.size)channel.close()};
   }
-  return {catalog,resolve,detach,watch};
+  return {isMaster,isLink,catalog,resolve,detach,watch};
 })();
 if(typeof module!=='undefined') module.exports=LCSource;
