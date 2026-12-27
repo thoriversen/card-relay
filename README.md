@@ -2,7 +2,7 @@
 
 Edit a Home Assistant card once and show it on multiple dashboards. Each linked copy can have its own title, position, visibility and size.
 
-![One master feeding two independent dashboard layouts](https://raw.githubusercontent.com/thoriversen/card-relay/main/docs/overview.svg)
+![Adding a humidity row to the Home master also adds it to the Kitchen and Office dashboards](https://raw.githubusercontent.com/thoriversen/card-relay/main/docs/relay-example.svg)
 
 ## Install the beta
 
