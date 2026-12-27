@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="456" viewBox="0 0 1000 456" role="img" aria-labelledby="title description">
 <title id="title">Edit once. Update every linked card.</title>
-<desc id="description">Before editing, the living room card shows temperature only. Adding humidity on Home also adds it to the Kitchen and Office dashboards.</desc>
+<desc id="description">Adding humidity on Home also adds it to the Kitchen and Office dashboards.</desc>
 <defs>
 <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102844"/><stop offset="1" stop-color="#091727"/></linearGradient>
 <radialGradient id="glow"><stop stop-color="#117ea1" stop-opacity=".32"/><stop offset="1" stop-color="#117ea1" stop-opacity="0"/></radialGradient>
@@ -31,17 +31,10 @@
 <text x="36" y="90" fill="#d1e4f6" font-size="20">Add humidity to the master on Home. Both linked dashboards update automatically.</text>
 <path d="M36 116H964" stroke="#adcce6" opacity=".24"/>
 <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
-<path d="M285 279h41m-10-10 10 10-10 10" stroke="#90bad8"/>
-<path d="M608 279h22q14 0 14-14v-50q0-12 12-12h29m-9-9 9 9-9 9M644 260v86q0 12 12 12h29m-9-9 9 9-9 9" stroke="#50dbc1"/>
-<circle cx="644" cy="279" r="5" fill="#50dbc1" stroke="#13374a"/>
+<path d="M472 307H528V234Q528 218 544 218H605m-10-10 10 10-10 10M528 307V355Q528 371 544 371H605m-10-10 10 10-10 10" stroke="#50dbc1"/>
+<circle cx="528" cy="307" r="5" fill="#50dbc1" stroke="#13374a"/>
 </g>
-<g transform="translate(36 228)">
-<text y="-20" fill="#bed5e8" font-weight="600">Before</text>
-<rect width="236" height="102" rx="17" fill="#e8f2fa"/>
-<text x="17" y="33" font-weight="700" font-size="20">Living room</text>
-<g transform="translate(0 68) scale(.9)"><use xlink:href="#temp"/></g>
-</g>
-<g transform="translate(344 206)">
+<g transform="translate(95 205) scale(1.4)">
 <rect x="-4" y="-4" width="272" height="154" rx="21" stroke="#55c9ff" stroke-width="2" fill="none"/>
 <path d="M1-26l10-9 10 9v9h-7v-7H8v7H1Z" fill="#75d9ff"/>
 <text x="31" y="-18" fill="white" font-size="20" font-weight="600">Home</text>
@@ -50,7 +43,7 @@
 <use xlink:href="#card"/>
 <path d="M224 31l2-7 11-11 5 5-11 11zM234 16l5 5" fill="none" stroke="#087fb7" stroke-width="2" stroke-linejoin="round"/>
 </g>
-<g transform="translate(710 158)">
+<g transform="translate(630 158)">
 <use xlink:href="#chain" x="12" y="-15"/><text x="30" y="-9" font-size="16" font-weight="600" fill="#e6fcff">Kitchen dashboard</text>
 <rect x="190" y="-28" width="64" height="25" rx="12.5" fill="#104d47"/><text x="222" y="-10" text-anchor="middle" font-weight="700" font-size="13" letter-spacing="1" fill="#85ffda">LINK</text>
 <rect width="254" height="121" rx="16" fill="#fbfdff"/>
@@ -58,7 +51,7 @@
 <g transform="translate(2 51) scale(.94 .88)"><use xlink:href="#temp"/></g>
 <g transform="translate(2 93) scale(.94 .88)"><use xlink:href="#humidity"/></g>
 </g>
-<g transform="translate(710 311)">
+<g transform="translate(630 311)">
 <use xlink:href="#chain" x="12" y="-15"/><text x="30" y="-9" font-size="16" font-weight="600" fill="#e6fcff">Office dashboard</text>
 <rect x="190" y="-28" width="64" height="25" rx="12.5" fill="#104d47"/><text x="222" y="-10" text-anchor="middle" font-weight="700" font-size="13" letter-spacing="1" fill="#85ffda">LINK</text>
 <rect width="254" height="121" rx="16" fill="#fbfdff"/>
