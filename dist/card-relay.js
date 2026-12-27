@@ -24,7 +24,7 @@ const LCSource = (() => {
     if (item === null) throw Error('Duplicate master ID');
     if (!item?.card?.type) throw Error('Master unavailable. Check the source dashboard and permissions.');
     const card=structuredClone(item.card);
-    if (JSON.stringify(card).match(/"type":"custom:lc-(master|link)"/)) throw Error('Nested Linked Cards are disabled');
+    if (JSON.stringify(card).match(/"type":"custom:lc-(master|link)"/)) throw Error('Nested Card Relay are disabled');
     if (card.visibility?.length) throw Error('Conditional visibility requires a separate linked card rule.');
     delete card.grid_options;
     if (config.local_title) card.title=config.local_title;
@@ -275,5 +275,5 @@ customElements.define('lc-link',class extends Card {
   static getStubConfig(){return {dashboard:'',id:''}}
 });
 window.customCards=window.customCards||[];
-window.customCards.push({type:'lc-master',name:'Linked Cards: Master',description:'Edit one card for multiple dashboards.'},{type:'lc-link',name:'Linked Cards: Link',description:'Display a master with a local layout.'});
+window.customCards.push({type:'lc-master',name:'Card Relay: Master',description:'Edit one card for multiple dashboards.'},{type:'lc-link',name:'Card Relay: Link',description:'Display a master with a local layout.'});
 }

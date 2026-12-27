@@ -1,21 +1,21 @@
-# Linked Cards
+# Card Relay
 
 Edit a Home Assistant card once and show it on multiple dashboards. Each linked copy can have its own title, position, visibility and size.
 
-![One master feeding two independent dashboard layouts](https://raw.githubusercontent.com/thoriversen/linked-cards/main/docs/overview.svg)
+![One master feeding two independent dashboard layouts](https://raw.githubusercontent.com/thoriversen/card-relay/main/docs/overview.svg)
 
 ## Install the beta
 
-[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thoriversen&repository=linked-cards&category=plugin)
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thoriversen&repository=card-relay&category=plugin)
 
-Add this repository as a custom dashboard plugin, install Linked Cards and reload your browser. If the beta release is hidden, enable pre-release versions or use the manual instructions below.
+Add this repository as a custom dashboard plugin, install Card Relay and reload your browser. If the beta release is hidden, enable pre-release versions or use the manual instructions below.
 
-For manual installation, download [linked-cards.js](https://github.com/thoriversen/linked-cards/raw/main/dist/linked-cards.js) into your Home Assistant www directory. Register /local/linked-cards.js as a JavaScript module under dashboard resources. Use only one installation method. Reload all dashboard clients after updating.
+For manual installation, download [card-relay.js](https://github.com/thoriversen/card-relay/raw/main/dist/card-relay.js) into your Home Assistant www directory. Register /local/card-relay.js as a JavaScript module under dashboard resources. Use only one installation method. Reload all dashboard clients after updating.
 
 ## Create your first linked card
 
-1. Edit a dashboard and add **Linked Cards: Master**. Give it a name, choose a card and configure it with its usual editor. Save the dashboard.
-2. On another view or dashboard, add **Linked Cards: Link**. Select the source dashboard and master card.
+1. Edit a dashboard and add **Card Relay: Master**. Give it a name, choose a card and configure it with its usual editor. Save the dashboard.
+2. On another view or dashboard, add **Card Relay: Link**. Select the source dashboard and master card.
 3. Leave the local title blank to follow the master. Use **Layout** to size the copy. Save.
 4. Edit the master and save a change. Open the linked view to check the result.
 
@@ -52,14 +52,14 @@ grid_options:
 ## Beta limitations
 
 - Use saved dashboards with a URL path. Keep master IDs unique within each dashboard. Duplicating a master can duplicate its ID. Re-select the source if its dashboard URL changes.
-- Linked Cards uses the current Home Assistant connection. A hidden tab or sidebar entry is not an access boundary. Users need access to the relevant entities and resources. Keep secrets out of card configurations.
-- Configure visibility on the outer master and each link separately. Avoid nesting Linked Cards inside a master. The underlying card controls title support, sizing and availability of a visual editor.
+- Card Relay uses the current Home Assistant connection. A hidden tab or sidebar entry is not an access boundary. Users need access to the relevant entities and resources. Keep secrets out of card configurations.
+- Configure visibility on the outer master and each link separately. Avoid nesting Card Relay inside a master. The underlying card controls title support, sizing and availability of a visual editor.
 - Home Assistant frontend updates can affect the embedded picker and editor. Test on a spare view first. If live updates are unavailable, reload the page.
 - Before uninstalling, detach copies and replace each master with its inner card.
 
 ## Development
 
-Run `node --test source.test.js` and `node build.js` with Node.js 22 or later. Commit the generated dist/linked-cards.js with source changes. No runtime dependencies are bundled.
+Run `node --test source.test.js` and `node build.js` with Node.js 22 or later. Commit the generated dist/card-relay.js with source changes. No runtime dependencies are bundled.
 
 See [beta test coverage](TESTING.md). Please report the Home Assistant version, browser, card type and steps to reproduce. Remove personal data before posting screenshots or YAML.
 

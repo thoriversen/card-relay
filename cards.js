@@ -196,5 +196,5 @@ customElements.define('lc-link',class extends Card {
   static getStubConfig(){return {dashboard:'',id:''}}
 });
 window.customCards=window.customCards||[];
-window.customCards.push({type:'lc-master',name:'Linked Cards: Master',description:'Edit one card for multiple dashboards.'},{type:'lc-link',name:'Linked Cards: Link',description:'Display a master with a local layout.'});
+window.customCards.push({type:'lc-master',name:'Card Relay: Master',description:'Edit one card for multiple dashboards.'},{type:'lc-link',name:'Card Relay: Link',description:'Display a master with a local layout.'});
 }

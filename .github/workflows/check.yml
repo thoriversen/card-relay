@@ -1,4 +1,4 @@
-name: Check Linked Cards
+name: Check Card Relay
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -11,4 +11,4 @@ jobs:
         with:
           node-version: 22
       - run: node --test source.test.js
-      - run: node build.js && node --check dist/linked-cards.js && git diff --exit-code dist
+      - run: node build.js && node --check dist/card-relay.js && git diff --exit-code dist

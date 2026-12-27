@@ -24,7 +24,7 @@ const LCSource = (() => {
     if (item === null) throw Error('Duplicate master ID');
     if (!item?.card?.type) throw Error('Master unavailable. Check the source dashboard and permissions.');
     const card=structuredClone(item.card);
-    if (JSON.stringify(card).match(/"type":"custom:lc-(master|link)"/)) throw Error('Nested Linked Cards are disabled');
+    if (JSON.stringify(card).match(/"type":"custom:lc-(master|link)"/)) throw Error('Nested Card Relay are disabled');
     if (card.visibility?.length) throw Error('Conditional visibility requires a separate linked card rule.');
     delete card.grid_options;
     if (config.local_title) card.title=config.local_title;
