@@ -49,18 +49,18 @@
 <text x="218" y="-21" fill="#9ee6ff" text-anchor="middle" font-weight="700" font-size="13" letter-spacing="1">MASTER</text>
 <use xlink:href="#card"/>
 <path d="M224 31l2-7 11-11 5 5-11 11zM234 16l5 5" fill="none" stroke="#087fb7" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="64" cy="180" r="10" fill="#5be4c5"/><path d="M59 180h10m-5-5v10" stroke="#0a2c39" stroke-width="2"/>
-<text x="82" y="186" font-weight="600" fill="#81f3d9">New row</text>
 </g>
 <g transform="translate(710 158)">
-<use xlink:href="#chain" x="12" y="-15"/><text x="34" y="-9" font-size="18" font-weight="600" fill="#e6fcff">Kitchen dashboard</text>
+<use xlink:href="#chain" x="12" y="-15"/><text x="30" y="-9" font-size="16" font-weight="600" fill="#e6fcff">Kitchen dashboard</text>
+<rect x="190" y="-28" width="64" height="25" rx="12.5" fill="#104d47"/><text x="222" y="-10" text-anchor="middle" font-weight="700" font-size="13" letter-spacing="1" fill="#85ffda">LINK</text>
 <rect width="254" height="121" rx="16" fill="#fbfdff"/>
 <text x="16" y="26" font-size="18" font-weight="700">Living room</text>
 <g transform="translate(2 51) scale(.94 .88)"><use xlink:href="#temp"/></g>
 <g transform="translate(2 93) scale(.94 .88)"><use xlink:href="#humidity"/></g>
 </g>
 <g transform="translate(710 311)">
-<use xlink:href="#chain" x="12" y="-15"/><text x="34" y="-9" font-size="18" font-weight="600" fill="#e6fcff">Office dashboard</text>
+<use xlink:href="#chain" x="12" y="-15"/><text x="30" y="-9" font-size="16" font-weight="600" fill="#e6fcff">Office dashboard</text>
+<rect x="190" y="-28" width="64" height="25" rx="12.5" fill="#104d47"/><text x="222" y="-10" text-anchor="middle" font-weight="700" font-size="13" letter-spacing="1" fill="#85ffda">LINK</text>
 <rect width="254" height="121" rx="16" fill="#fbfdff"/>
 <text x="16" y="26" font-size="18" font-weight="700">Living room</text>
 <g transform="translate(2 51) scale(.94 .88)"><use xlink:href="#temp"/></g>
