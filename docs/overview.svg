@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="208" viewBox="0 0 840 208">
+<rect width="840" height="208" rx="18" fill="#101e30"/>
+<path d="M321 104H397V59H478M397 104V149H478" stroke="#52cafa" stroke-width="3" fill="none"/>
+<g fill="#52cafa"><circle cx="397" cy="104" r="6"/><path d="M470 51l14 8-14 8zM470 141l14 8-14 8z"/></g>
+<rect x="36" y="52" width="285" height="104" rx="13" fill="#18486a"/>
+<g fill="#20354b"><rect x="486" y="21" width="317" height="76" rx="13"/><rect x="486" y="111" width="242" height="76" rx="13"/></g>
+<g font-family="system-ui,sans-serif" fill="#fff" font-weight="600" font-size="21">
+<text x="58" y="124">Welcome home</text><text x="505" y="79">Welcome home</text><text x="505" y="168">Welcome home</text>
+<g font-size="14" fill="#8adfff"><text x="58" y="89">MASTER / HOME</text><text x="505" y="49">LINK / WALL DISPLAY</text><text x="505" y="139">LINK / PHONE</text></g></g></svg>
