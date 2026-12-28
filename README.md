@@ -49,6 +49,16 @@ grid_options:
   rows: 3
 ~~~
 
+## Duplicate a master on the same dashboard
+
+1. Duplicate the master in Home Assistant and save the dashboard if prompted.
+2. Edit the **copy**. Both visual editors lock while the saved cards share an ID. Home Assistant does not tell Card Relay which one was created first.
+3. Select **Make independent master** on the copy, then save. It receives a new ID and a name such as **Welcome (copy)**. Cancel discards the change.
+
+Existing links keep their original dashboard and ID. Identical duplicates can still supply the same content. If their contents already differ, links show a conflict until you separate the cards. Leave the ID on the card you want existing links to follow. Repeat for any extra duplicates.
+
+The check applies to saved masters on one dashboard. It does not lock Home Assistant's YAML editor, layout, visibility settings or other clients. Avoid editing the same dashboard concurrently.
+
 ## Optional scaling for linked cards
 
 Set **Content scale** to a multiplier such as `0.95` (95%). The default is 1. Arrow keys adjust it by 0.01. In YAML use `content_scale: 0.95`. Use Layout for the outer size. Detaching a link removes its scale setting.

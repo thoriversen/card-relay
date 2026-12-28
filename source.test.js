@@ -17,7 +17,9 @@ test('local title and size do not mutate master',()=>{
 });
 test('missing, duplicate and nested masters fail closed',()=>{
  assert.throws(()=>S.resolve(undefined,{}));
- assert.throws(()=>S.resolve(S.catalog({views:[...config.views,...config.views]},'demo').get('lamp'),{}));
+ const changed=structuredClone(config.views[0]);
+ changed.sections[0].cards[0].card.content='Conflict';
+ assert.throws(()=>S.resolve(S.catalog({views:[...config.views,changed]},'demo').get('lamp'),{}),/Conflicting/);
  assert.throws(()=>S.resolve({card:{type:'grid',cards:[{type:'custom:lc-link'}]}},{}));
 });
 test('share a request and subscription, refresh once, release on last disconnect',async()=>{
@@ -91,7 +93,7 @@ test('both generations of masters and links interoperate',()=>{
   assert.equal(S.resolve(entries.get(found[0].id),found[0]).title,'Master');
   for(const card of cards)assert.throws(()=>S.resolve({card:{type:'grid',cards:[card]}},{}),/Nested/);
   cards.push({...cards[0],type:'custom:'+b+'-master'});
-  assert.equal(S.catalog(data,'demo').get('lamp'),null);
+  assert.equal(S.catalog(data,'demo').get('lamp').duplicate,true);
  }
 });
 test('only canonical names are selectable and legacy elements inherit their editors',()=>{
@@ -133,5 +135,82 @@ test('scaling is manual, link-only and independent of width',()=>{
  for(const value of [1,0,9,'bad']){
   instance.c={type:'custom:card-relay-link',content_scale:value};
   instance.mount(card);assert.equal(rendered,card);
+ }
+});
+test('identical duplicates preserve the existing link before and after splitting',()=>{
+ const data=structuredClone(config),cards=data.views[0].sections[0].cards;
+ const original=structuredClone(cards[0]),link={id:'lamp',dashboard:'demo',local_title:'Hall'};
+ const before=S.resolve(S.catalog(data,'demo').get(link.id),link);
+ const copy=structuredClone(original);
+ copy.card=Object.fromEntries(Object.entries(copy.card).reverse());
+ cards.push(copy,{...original,id:'taken',name:'Desk (copy)'});
+ const entries=S.catalog(data,'demo');
+ assert.deepEqual(S.resolve(entries.get(link.id),link),before);
+ Object.assign(copy,S.independent(entries,copy));
+ assert.notEqual(copy.id,link.id);
+ assert.equal(copy.name,'Desk (copy 2)');
+ copy.card.content='Independent';
+ const after=S.catalog(data,'demo');
+ assert.deepEqual(cards[0],original);
+ assert.deepEqual(S.resolve(after.get(link.id),link),before);
+ assert.equal(S.resolve(after.get(copy.id),{}).content,'Independent');
+ assert.throws(()=>S.independent(after,original));
+ assert.throws(()=>S.independent(new Map(),copy));
+});
+function editorFixture(){
+ const registry=new Map(),events=[];
+ class Element{
+  constructor(tag){this.tag=tag;this.children=[];this.isConnected=true;this.style={}}
+  attachShadow(){return new Element('shadow')}
+  append(el){this.children.push(el);el.parent=this}
+  replaceChildren(){this.children=[]}
+  remove(){this.parent.children=this.parent.children.filter(c=>c!==this)}
+  setAttribute(){}
+  addEventListener(){}
+  dispatchEvent(event){events.push(event)}
+  all(){return [this,...this.children.flatMap(c=>c.all())]}
+ }
+ const customElements={get:k=>registry.get(k),define:(k,v)=>registry.set(k,v)};
+ require('node:vm').runInNewContext(require('node:fs').readFileSync('cards.js','utf8'),{
+  window:{},customElements,LCSource:S,HTMLElement:Element,document:{createElement:t=>new Element(t)},
+  location:{pathname:'/demo/lights'},CustomEvent:class{constructor(type,opts){Object.assign(this,opts,{type})}}
+ });
+ const editor=new (registry.get('card-relay-editor'))();
+ const cfg=structuredClone(config.views[0].sections[0].cards[0]);
+ const data=structuredClone(config);
+ data.views[0].sections[0].cards.push(structuredClone(cfg));
+ editor.h={callWS:async req=>req.type==='lovelace/config'?data:[]};
+ editor.setConfig(cfg);
+ return {editor,events,data,cfg,find:t=>editor.root.all().find(e=>e.textContent===t||e.tag===t)};
+}
+const tick=()=>new Promise(r=>setImmediate(r));
+test('visual editor locks before lookup and until explicit independent action',async()=>{
+ const {editor,events,cfg,find}=editorFixture();
+ assert.equal(find('input'),undefined);
+ await tick();
+ assert.ok(find('Duplicate master ID'));
+ assert.equal(find('input'),undefined);
+ assert.equal(find('hui-card-element-editor'),undefined);
+ assert.equal(events.length,0);
+ await find('Make independent master').onclick();
+ await tick();
+ assert.equal(events.length,1);
+ assert.equal(events[0].type,'config-changed');
+ assert.notEqual(editor.c.id,cfg.id);
+ assert.equal(editor.c.name,'Desk (copy)');
+ assert.equal(cfg.id,'lamp');
+ assert.ok(find('hui-card-element-editor'));
+});
+test('stale button, cancel and failed checks cannot change a sole master',async()=>{
+ for(const mode of ['removed','cancel','error']){
+  const {editor,events,data,find}=editorFixture();
+  await tick();
+  const button=find('Make independent master');
+  if(mode==='removed')data.views[0].sections[0].cards.pop();
+  if(mode==='cancel')editor.disconnectedCallback();
+  if(mode==='error')editor.h.callWS=async()=>{throw Error()};
+  await button.onclick();
+  assert.equal(events.length,0);
+  assert.equal(find('input'),undefined);
  }
 });

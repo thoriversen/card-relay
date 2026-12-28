@@ -3,6 +3,12 @@ const LCSource = (() => {
   const isMaster=t=>t==='custom:card-relay-master'||t==='custom:lc-master';
   const isLink=t=>t==='custom:card-relay-link'||t==='custom:lc-link';
   const valid = s => typeof s === 'string' && /^[a-z0-9_-]+$/i.test(s);
+  function same(a,b){
+    if(a===b)return true;
+    if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+    const keys=Object.keys(a);
+    return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]));
+  }
   function catalog(config, path, visit) {
     if (!valid(path) || !Array.isArray(config?.views)) throw Error('Invalid dashboard');
     const entries = new Map();
@@ -14,7 +20,11 @@ const LCSource = (() => {
         const item = {id:obj.id, name:obj.name || obj.id, card:obj.card,
           view:view.title || segment, url:'/'+path+'/'+encodeURIComponent(segment)};
         if(isLink(obj.type))return visit(obj,item);
-        entries.set(obj.id,entries.has(obj.id)?null:item);
+        const previous=entries.get(obj.id);
+        if(previous===undefined)entries.set(obj.id,item);
+        else if(previous && same(previous.card,item.card)){
+          previous.duplicate=true;
+        }else entries.set(obj.id,null);
         return;
       }
       Object.values(obj).forEach(x=>scan(x,view,index));
@@ -22,8 +32,20 @@ const LCSource = (() => {
     config.views.forEach((v,i)=>scan(v,v,i));
     return entries;
   }
+  function independent(entries,config){
+    const item=entries.get(config.id);
+    if(item!==null&&!item?.duplicate)throw Error('No duplicate found. Reopen the editor.');
+    const id=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+    if(entries.has(id))throw Error('Please try again.');
+    const base=String(config.name||'Master').replace(/ \(copy(?: \d+)?\)$/,'');
+    const names=new Set([...entries.values()].map(m=>m?.name));
+    names.add(config.name);
+    let name=base+' (copy)',i=2;
+    while(names.has(name))name=base+' (copy '+(i++)+')';
+    return {id,name};
+  }
   function resolve(item, config) {
-    if (item === null) throw Error('Duplicate master ID');
+    if (item === null) throw Error('Conflicting masters. Edit the duplicate and choose Make independent master.');
     if (!item?.card?.type) throw Error('Master unavailable. Check the source dashboard and permissions.');
     const card=structuredClone(item.card);
     if (JSON.stringify(card).match(/"type":"custom:(?:card-relay|lc)-(master|link)"/)) throw Error('Nested Card Relay cards are disabled');
@@ -76,7 +98,7 @@ const LCSource = (() => {
     if(channel.result) callback(...channel.result);
     return ()=>{channel.clients.delete(callback);if(!channel.clients.size)channel.close()};
   }
-  return {isMaster,isLink,catalog,resolve,detach,watch};
+  return {isMaster,isLink,catalog,independent,resolve,detach,watch};
 })();
 if(typeof module!=='undefined') module.exports=LCSource;
 'use strict';
@@ -149,6 +171,52 @@ class Card extends Base {
   }
 }
 class Editor extends Base {
+  async checkMaster(){
+    const epoch=this.seq,path=location.pathname.split('/')[1],id=this.c.id;
+    const active=()=>epoch===this.seq&&this.isConnected&&this.c.id===id;
+    const read=async()=>LCSource.catalog(await this.h.callWS({
+      type:'lovelace/config',url_path:path==='lovelace'?null:path
+    }),path);
+    const box=el(this.root,'section');
+    const status=el(box,'p','Checking master ID…');
+    const retry=()=>{
+      box.replaceChildren();
+      el(box,'p','Unable to verify this master. Editing is locked until the dashboard can be checked.');
+      el(box,'button','Retry').onclick=()=>this.restart();
+    };
+    try{
+      const item=(await read()).get(id);
+      if(!active())return;
+      if(item!==null&&!item?.duplicate){
+        box.remove();
+        this.start(true);
+        return;
+      }
+      status.remove();
+      box.setAttribute('role','alert');
+      el(box,'strong','Duplicate master ID');
+      el(box,'p','Editing is locked. Open the copy you want to make independent. The other master keeps its ID and existing links.');
+      el(box,'p','Only this card will get a new ID and a new name when you save. Cancel to leave it unchanged.');
+      const button=el(box,'button','Make independent master');
+      button.type='button';
+      button.onclick=async()=>{
+        if(!active()||button.disabled)return;
+        button.disabled=true;
+        try{
+          const entries=await read();
+          if(!active())return;
+          const patch=LCSource.independent(entries,this.c);
+          this.change(patch,true);
+        }catch{
+          if(active()){
+            box.replaceChildren();
+            el(box,'p','The duplicate could not be verified. No changes were made.');
+            el(box,'button','Check again').onclick=()=>this.restart();
+          }
+        }
+      };
+    }catch{if(active())retry()}
+  }
   change(patch,redraw=false){
     this.c={...this.c,...patch};
     this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:this.c},bubbles:true,composed:true}));
@@ -195,8 +263,12 @@ class Editor extends Base {
     input.value=this.c[key]||'';input.placeholder=placeholder;
     input.oninput=()=>this.change({[key]:input.value});return input;
   }
-  start(){
-    el(this.root,'style',':host{display:block}input,select,button{box-sizing:border-box;font:inherit;width:100%;margin:4px 0 0;padding:10px;border:1px solid var(--divider-color);border-radius:8px;color:inherit;background:var(--card-background-color)}a,button{color:var(--primary-color)}p{overflow-wrap:anywhere}button{cursor:pointer}label,section{display:block;margin:0 0 16px}section{line-height:1.45}section a{display:block;margin-top:4px}p{margin:4px 0;line-height:1.4}label:has(+p){margin-bottom:0}section:last-child{padding-top:12px;border-top:1px solid var(--divider-color)}button:disabled{opacity:.55}');
+  start(checked=false){
+    if(!checked)el(this.root,'style',':host{display:block}input,select,button{box-sizing:border-box;font:inherit;width:100%;margin:4px 0 0;padding:10px;border:1px solid var(--divider-color);border-radius:8px;color:inherit;background:var(--card-background-color)}a,button{color:var(--primary-color)}p{overflow-wrap:anywhere}button{cursor:pointer}label,section{display:block;margin:0 0 16px}section{line-height:1.45}section a{display:block;margin-top:4px}p{margin:4px 0;line-height:1.4}label:has(+p){margin-bottom:0}section:last-child{padding-top:12px;border-top:1px solid var(--divider-color)}button:disabled{opacity:.55}');
+    if(isMaster(this.c.type)&&this.c.id&&!checked){
+      this.checkMaster();
+      return;
+    }
     if(isMaster(this.c.type)){
       this.field('name','Master name');
       if(this.c.card&&this.c.id){
