@@ -37,6 +37,18 @@ class Card extends Base {
       if(error)this.error(error);else this.show(items.get(this.c.id));
     })}catch(e){this.error(e.message)}
   }
+  mount(card){
+    const n=Number(String(this.c.content_scale).replace(',','.'));
+    const factor=n>=0.1&&n<=4?n:1;
+    if(!isLink(this.c.type)||factor===1)return this.root.replaceChildren(card);
+    const frame=document.createElement('div');
+    frame.style.cssText='width:100%;min-width:0;container-type:inline-size';
+    const inner=el(frame,'div');
+    if(Number(this.c.grid_options?.rows)>0)frame.style.height=inner.style.height='100%';
+    inner.append(card);
+    inner.style.zoom=String(factor);
+    this.root.replaceChildren(frame);
+  }
   error(text){
     this.seq++;this.last=null;this.child=null;this.root.replaceChildren();
     const box=el(this.root,'ha-card');el(box,'div',text).style.padding='16px';
@@ -51,7 +63,7 @@ class Card extends Base {
       const card=helpers.createCardElement(data);
       card.hass=this.h;this.child=card;
       if(Number(this.c.grid_options?.rows)>0)card.style.height='100%';
-      this.root.replaceChildren(card);
+      this.mount(card);
     }catch(e){this.error(e.message)}
   }
 }
@@ -185,6 +197,31 @@ class Editor extends Base {
     }catch(e){info.textContent=e.message}
     this.field('local_title','Title for this copy (optional)','Use the master title');
     el(this.root,'p','Leave blank to follow the master title. Change the size of this copy under Layout.').style.marginBottom='18px';
+    const amount=this.field('content_scale','Content scale','1.00');
+    amount.inputMode='decimal';
+    if(!amount.value)amount.value='1.00';
+    const apply=()=>{
+      const value=Number(amount.value.trim().replace(',','.')||1);
+      if(!(value>=0.1&&value<=4)){
+        amount.setCustomValidity('Enter a number from 0.10 to 4.00.');
+        return amount.reportValidity();
+      }
+      amount.setCustomValidity('');
+      amount.value=String(value);
+      if(this.c.content_scale!==value)this.change({content_scale:value});
+    };
+    amount.oninput=()=>amount.setCustomValidity('');
+    amount.onchange=apply;
+    amount.onkeydown=e=>{
+      if(e.key==='Enter'){e.preventDefault();apply()}
+      if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+        e.preventDefault();
+        const v=Number(amount.value.replace(',','.')||1);
+        amount.value=Math.min(4,Math.max(0.1,(Math.round(v*100)+(e.key==='ArrowUp'?1:-1))/100)).toFixed(2);
+        apply();
+      }
+    };
+    el(this.root,'p','1 keeps the original size. Use 0.95 for 5% smaller or 1.10 for 10% larger.').style.marginBottom='16px';
     this.root.append(action);
   }
 }

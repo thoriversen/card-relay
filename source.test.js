@@ -108,3 +108,30 @@ test('only canonical names are selectable and legacy elements inherit their edit
   assert.equal(legacy.getConfigElement,current.getConfigElement);
  }
 });
+test('scaling is manual, link-only and independent of width',()=>{
+ const registry=new Map();
+ const element=()=>({style:{},clientWidth:213,append(c){this.child=c}});
+ const customElements={get:k=>registry.get(k),define:(k,v)=>registry.set(k,v)};
+ require('node:vm').runInNewContext(require('node:fs').readFileSync('cards.js','utf8'),{
+  window:{},customElements,LCSource:S,HTMLElement:class {},document:{createElement:element}
+ });
+ const instance=Object.create(registry.get('card-relay-link').prototype);
+ let rendered;
+ instance.root={replaceChildren(x){rendered=x}};
+ const card=element();
+ for(const c of [{type:'custom:card-relay-link'},{type:'custom:lc-link',scale_content:false},{type:'custom:card-relay-master',scale_content:true}]){
+  instance.c=c;instance.mount(card);assert.equal(rendered,card);
+ }
+ for(const value of [0.95,'0,95']){
+  instance.c={type:'custom:card-relay-link',content_scale:value};
+  instance.mount(card);assert.equal(rendered.child.style.zoom,'0.95');
+ }
+ for(const value of [0.75,1.25]){
+  instance.c={type:'custom:lc-link',scale_content:true,reference_width:320,content_scale:value};
+  instance.mount(card);assert.equal(rendered.child.style.zoom,String(value));
+ }
+ for(const value of [1,0,9,'bad']){
+  instance.c={type:'custom:card-relay-link',content_scale:value};
+  instance.mount(card);assert.equal(rendered,card);
+ }
+});

@@ -49,6 +49,10 @@ grid_options:
   rows: 3
 ~~~
 
+## Optional scaling for linked cards
+
+Set **Content scale** to a multiplier such as `0.95` (95%). The default is 1. Arrow keys adjust it by 0.01. In YAML use `content_scale: 0.95`. Use Layout for the outer size. Detaching a link removes its scale setting.
+
 ## Upgrading from beta 1
 
 Existing `custom:lc-master` and `custom:lc-link` cards still work as hidden aliases. Only the new types appear in the picker. Update the module and reload all dashboard clients before using new types. Keep IDs and dashboard paths unchanged if you rename types manually.
